@@ -1,6 +1,6 @@
 # Plugin: `git-utils`
 
-**Git & GitHub workflows:** Commit messages, branch walkthroughs, PR drafts, CodeRabbit reviews, and post-merge cleanup.
+**Git & GitHub workflows:** Commit messages, branch walkthroughs, PR drafts, and post-merge cleanup.
 
 Add marketplace and install this plugin (project scope):
 
@@ -19,7 +19,6 @@ claude plugin install git-utils@my-claude-marketplace --scope project
 | [`/gg-commit`](skills/gg-commit/SKILL.md) | Draft commit message for staged changes |
 | [`/gg-land-branch`](skills/gg-land-branch/SKILL.md) | Walk through where this branch landed against main, ignoring commit history |
 | [`/gg-pr`](skills/gg-pr/SKILL.md) | Draft a PR against main into `pr-draft.md`, open it once approved |
-| [`/gg-coderabbit`](skills/gg-coderabbit/SKILL.md) | Evaluate a CodeRabbit comment and recommend whether to action it |
 | [`/gg-merge-cleanup`](skills/gg-merge-cleanup/SKILL.md) | Post-merge cleanup: switch to main, pull, delete merged branch, prune |
 
 ## Usage Examples
@@ -39,14 +38,10 @@ claude plugin install git-utils@my-claude-marketplace --scope project
 - `/gg-pr`
 - `/gg-pr` "flag the breaking config change in the summary"
 
-**CodeRabbit:**
-
-- `/gg-coderabbit` "<https://github.com/username/repo/pull/3#discussion_r3019655555>"
-
 **Merge cleanup:**
 
 - `/gg-merge-cleanup`
 
 ## Dependencies
 
-**gh CLI (required by gg-pr, gg-coderabbit and gg-merge-cleanup)** — used for GitHub API calls (opening PRs, fetching PR comments, resolving threads, checking remote status).
+**gh CLI (required by gg-pr and gg-merge-cleanup)** — used for GitHub API calls (opening PRs, checking remote status).
