@@ -23,11 +23,6 @@
       "description": "Git & GitHub workflow utilities"
     },
     {
-      "name": "nextjs-utils",
-      "source": "./plugins/nextjs-utils",
-      "description": "shadcn/ui best practices for Next.js"
-    },
-    {
       "name": "pdf-reader",
       "source": "./plugins/pdf-reader",
       "description": "Read, inspect and extract content from PDFs"

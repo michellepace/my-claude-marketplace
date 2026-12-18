@@ -17,7 +17,6 @@ Well yes you guessed it, plugins.
 | [`alwayson-misc`](./plugins/alwayson-misc) | 4 skills | grill-me, Anthropic's marketplaces, my plugin management, my VS Code config |
 | [`find-font`](./plugins/find-font) | 4 skills + MCP | Font pairing (orchestrator pattern) |
 | [`git-utils`](./plugins/git-utils) | 5 skills | Git & GitHub workflows |
-| [`nextjs-utils`](./plugins/nextjs-utils) | 1 skill + MCP | shadcn/ui best practices for Next.js |
 | [`pdf-reader`](./plugins/pdf-reader) | 1 skill | Read and inspect PDFs |
 | [`uv-pep723`](./plugins/uv-pep723) | 1 skill | Standalone uv Python scripts |
 
