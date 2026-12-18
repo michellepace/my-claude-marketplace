@@ -1,4 +1,4 @@
-# Plugin: `alwayson-misc`
+# Plugin: `misc-me`
 
 A Plugin of miscellaneous Skills that I always keep on. They hardcode my own preferences and machine.
 
@@ -8,8 +8,8 @@ Add marketplace and install (user scope):
 # 1. Add Marketplace
 claude plugin marketplace add michellepace/my-claude-marketplace --scope user
 
-# 2. Install Plugin "alwayson-misc"
-claude plugin install alwayson-misc@my-claude-marketplace --scope user
+# 2. Install Plugin "misc-me"
+claude plugin install misc-me@my-claude-marketplace --scope user
 ```
 
 The auto-invoking uv skill lives in its own plugin, [`uv-pep723`](../uv-pep723), to install only where wanted.

@@ -8,16 +8,6 @@
   },
   "plugins": [
     {
-      "name": "alwayson-misc",
-      "source": "./plugins/alwayson-misc",
-      "description": "Skills: grill-me, plugins-anthropics, plugins-manage-mine, vscode-config"
-    },
-    {
-      "name": "cc-utils",
-      "source": "./plugins/cc-utils",
-      "description": "Claude Code release notes & shortcut keys, plus analysis of your own sessions"
-    },
-    {
       "name": "find-font",
       "source": "./plugins/find-font",
       "description": "Research, classify, and recommend Google Font pairings using the Kupferschmid matrix and user criteria"
@@ -28,9 +18,9 @@
       "description": "Git & GitHub workflow utilities"
     },
     {
-      "name": "nextjs-utils",
-      "source": "./plugins/nextjs-utils",
-      "description": "shadcn/ui best practices for Next.js"
+      "name": "misc-me",
+      "source": "./plugins/misc-me",
+      "description": "Skills: grill-me, plugins-anthropics, plugins-manage-mine, vscode-config"
     },
     {
       "name": "pdf-reader",

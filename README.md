@@ -14,11 +14,9 @@ Well yes you guessed it, plugins.
 
 | Plugin | Contains | Purpose |
 | :----- | :------- | :------ |
-| [`alwayson-misc`](./plugins/alwayson-misc) | 4 skills | grill-me, Anthropic's marketplaces, my plugin management, my VS Code config |
-| [`cc-utils`](./plugins/cc-utils) | 3 skills | Claude Code know-how + session analysis |
 | [`find-font`](./plugins/find-font) | 4 skills + MCP | Font pairing (orchestrator pattern) |
 | [`git-utils`](./plugins/git-utils) | 5 skills | Git & GitHub workflows |
-| [`nextjs-utils`](./plugins/nextjs-utils) | 1 skill + MCP | shadcn/ui best practices for Next.js |
+| [`misc-me`](./plugins/misc-me) | 4 skills | grill-me, Anthropic's marketplaces, my plugin management, my VS Code config |
 | [`pdf-reader`](./plugins/pdf-reader) | 1 skill | Read and inspect PDFs |
 | [`uv-pep723`](./plugins/uv-pep723) | 1 skill | Standalone uv Python scripts |
 
@@ -49,7 +47,7 @@ Plugins enabled in different scopes add up. If two scopes set the same plugin, t
 | **project** | `.claude/settings.json` | All collaborators on the repo | Yes (committed to git) |
 | **user** | `~/.claude/settings.json` | You, across all projects | No |
 
-I install at project scope so source control shows which plugins a project uses. I commit them disabled and enable them only when needed, to keep my context window clean.
+My preference: install plugins per project, as needed, at project scope.
 
 <br>
 
