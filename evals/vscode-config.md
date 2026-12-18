@@ -1,6 +1,6 @@
 ---
 title: vscode-config evals
-skill: plugins/alwayson-misc/skills/vscode-config/SKILL.md
+skill: plugins/misc-me/skills/vscode-config/SKILL.md
 skill-commit: b57713f
 flags: --model claude-opus-5-5 --effort medium --permission-mode auto
 result: pass

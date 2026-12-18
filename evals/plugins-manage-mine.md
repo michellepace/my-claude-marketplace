@@ -1,6 +1,6 @@
 ---
 title: plugins-manage-mine evals
-skill: plugins/alwayson-misc/skills/plugins-manage-mine/SKILL.md
+skill: plugins/misc-me/skills/plugins-manage-mine/SKILL.md
 skill-commit: d598ed6
 flags: --model claude-opus-5-5 --effort medium --permission-mode auto
 result: pass

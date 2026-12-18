@@ -8,11 +8,6 @@
   },
   "plugins": [
     {
-      "name": "alwayson-misc",
-      "source": "./plugins/alwayson-misc",
-      "description": "Skills: grill-me, plugins-anthropics, plugins-manage-mine, vscode-config"
-    },
-    {
       "name": "find-font",
       "source": "./plugins/find-font",
       "description": "Research, classify, and recommend Google Font pairings using the Kupferschmid matrix and user criteria"
@@ -21,6 +16,11 @@
       "name": "git-utils",
       "source": "./plugins/git-utils",
       "description": "Git & GitHub workflow utilities"
+    },
+    {
+      "name": "misc-me",
+      "source": "./plugins/misc-me",
+      "description": "Skills: grill-me, plugins-anthropics, plugins-manage-mine, vscode-config"
     },
     {
       "name": "pdf-reader",

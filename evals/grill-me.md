@@ -1,6 +1,6 @@
 ---
 title: grill-me evals
-skill: plugins/alwayson-misc/skills/grill-me/SKILL.md
+skill: plugins/misc-me/skills/grill-me/SKILL.md
 skill-commit: e7dfdb9
 flags: --model claude-opus-5 --effort xhigh --permission-mode auto
 result: pass

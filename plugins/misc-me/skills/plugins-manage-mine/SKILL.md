@@ -66,7 +66,7 @@ One row per plugin, sorted State (✅ first) → Scope. Show the winning scope; 
 
 | State | Plugin@Marketplace | Scope |
 | :---- | :----------------- | :---- |
-| ✅ | alwayson-misc@my-claude-marketplace | --plugin-dir 🧪 (overrides project ❌) |
+| ✅ | misc-me@my-claude-marketplace | --plugin-dir 🧪 (overrides project ❌) |
 | ✅ | pyright-lsp@claude-plugins-official | project |
 | ✅ | hive-health@honeybellblue-farm-bees | user 🚩 |
 | ❌ | git-utils@my-claude-marketplace | local 🚩 (overrides project ✅) |
