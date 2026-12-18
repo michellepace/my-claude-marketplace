@@ -15,7 +15,7 @@ Well yes you guessed it, plugins.
 | Plugin | Contains | Purpose |
 | :----- | :------- | :------ |
 | [`find-font`](./plugins/find-font) | 4 skills + MCP | Font pairing (orchestrator pattern) |
-| [`git-utils`](./plugins/git-utils) | 5 skills | Git & GitHub workflows |
+| [`git-utils`](./plugins/git-utils) | 4 skills | Git & GitHub workflows |
 | [`misc-me`](./plugins/misc-me) | 4 skills | grill-me, Anthropic's marketplaces, my plugin management, my VS Code config |
 | [`pdf-reader`](./plugins/pdf-reader) | 1 skill | Read and inspect PDFs |
 | [`uv-pep723`](./plugins/uv-pep723) | 1 skill | Standalone uv Python scripts |
