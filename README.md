@@ -15,7 +15,6 @@ Well yes you guessed it, plugins.
 | Plugin | Contains | Purpose |
 | :----- | :------- | :------ |
 | [`alwayson-misc`](./plugins/alwayson-misc) | 4 skills | grill-me, Anthropic's marketplaces, my plugin management, my VS Code config |
-| [`cc-utils`](./plugins/cc-utils) | 3 skills | Claude Code know-how + session analysis |
 | [`find-font`](./plugins/find-font) | 4 skills + MCP | Font pairing (orchestrator pattern) |
 | [`git-utils`](./plugins/git-utils) | 5 skills | Git & GitHub workflows |
 | [`nextjs-utils`](./plugins/nextjs-utils) | 1 skill + MCP | shadcn/ui best practices for Next.js |
