@@ -1,41 +1,37 @@
 ---
 name: gg-commit
-description: "Draft commit message for staged changes"
+description: "Draft a commit message for staged changes"
 argument-hint: "[guidance]"
 user-invocable: true
 disable-model-invocation: true
 model: claude-opus-5-6
 ---
 
-# Draft Git commit message
+# Draft a commit message for staged changes
 
-My guidance for this commit: $ARGUMENTS
+Months from now I'll ask Claude "why did we do it like this?", and it will only have the code and `git log`. The diff shows what changed; the message must preserve why.
 
-Run `<command>` to read the staged changes, then draft the message per `<message>` and `<type>`. Present it in a fenced code block; don't commit. If nothing is staged, say so and stop.
-
-<command>
+My guidance (may be empty): $ARGUMENTS
 
 ```bash
-echo "===STAGED===" && git diff --staged --compact-summary \
-&& echo "===STAGED DETAILED===" && git diff --staged --diff-filter=d \
-&& echo "===LAST COMMITS===" && git log --oneline -3
+git status --short --branch && git diff --staged --compact-summary && git diff --staged --diff-filter=d
 ```
 
-</command>
+If the changes are unrelated, suggest a split and wait.
 
-<message>
-Write for Claude Code reading `git log` a month from now, trying to understand why this commit was made. Keep it tight and professional.
+If you don't know why the change was made, ask; don't guess.
 
-- Subject: `type: summary` (max. 55 chars). Imperative mood; name what changed, specific enough to stand alone in `git log --oneline`.
-- Body: why the change was made, not a narration of the diff. Add only what the diff can't show: a constraint, a rejected alternative, or a deliberate choice a later reader might otherwise undo. Skip the body if the subject says it all.
-- Hard-wrap the body at 72, bullets included.
+## Commit format
 
-Take the motive from this session and my guidance. If it isn't clear, ask before drafting.
-</message>
+- **Subject:** `type: summary`, imperative, max 55 characters. Name what changed, so it stands alone in `git log --oneline`.
+- **Body:** the problem or why, plus any alternative we rejected. Keep it to what's useful to you in the future, read alongside the diffs.
+  - Skip it only if the reason is obvious, like a typo fix
+  - Wrap at 72 chars
+  - Paragraphs with bullets are acceptable
 
 <type>
 
-Pick the commit's dominant purpose. Files Claude reads as instructions (`CLAUDE.md`, skills, agents, hooks) are typed like code, by their effect on Claude's behaviour.
+For `type`, pick the commit's dominant purpose. Files that instruct Claude (`CLAUDE.md`, skills, etc.) are typed like code.
 
 - `docs:` READMEs, docs, code comments; not instructions Claude follows
 - `test:` adding or updating tests
@@ -49,3 +45,9 @@ Pick the commit's dominant purpose. Files Claude reads as instructions (`CLAUDE.
 - `feat:` new capability
 
 </type>
+
+## Review, then Present
+
+**Review:** For each sentence in the draft: would I misunderstand or wrongly undo this change without it? If not, cut it. Can what's left be shorter and still clear?
+
+Then reply with the message in a fenced code block. Do not commit.
