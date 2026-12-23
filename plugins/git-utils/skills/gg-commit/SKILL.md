@@ -1,13 +1,15 @@
 ---
 name: gg-commit
 description: "Draft commit message for staged changes"
-argument-hint: "[additional guidance]"
+argument-hint: "[guidance]"
 user-invocable: true
 disable-model-invocation: true
 model: claude-opus-5-6
 ---
 
 # Draft Git commit message
+
+My guidance for this commit: $ARGUMENTS
 
 Run `<command>` to read the staged changes, then draft the message per `<message>` and `<type>`. Present it in a fenced code block; don't commit. If nothing is staged, say so and stop.
 
@@ -28,7 +30,7 @@ Write for Claude Code reading `git log` a month from now, trying to understand w
 - Body: why the change was made, not a narration of the diff. Add only what the diff can't show: a constraint, a rejected alternative, or a deliberate choice a later reader might otherwise undo. Skip the body if the subject says it all.
 - Hard-wrap the body at 72, bullets included.
 
-Take the motive from this session and the additional guidance. If it isn't clear, ask before drafting.
+Take the motive from this session and my guidance. If it isn't clear, ask before drafting.
 </message>
 
 <type>
@@ -47,5 +49,3 @@ Pick the commit's dominant purpose. Files Claude reads as instructions (`CLAUDE.
 - `feat:` new capability
 
 </type>
-
-Additional guidance for this commit: $ARGUMENTS
