@@ -3,97 +3,61 @@ name: vscode-config
 description: Answer VS Code config questions on this machine — profiles, extensions, settings, keybindings
 argument-hint: '"What is in my custom profiles?"'
 user-invocable: true
-disable-model-invocation: true
+disable-model-invocation: false
 model: claude-opus-5-6
 allowed-tools:
-  - Bash(code --list-extensions)
-  - Bash(grep *)
-  - Bash(jq *)
-  - Bash(sqlite3 -readonly *)
+  - Bash("${CLAUDE_SKILL_DIR}/scripts/snapshot.py" *)
+  - Bash(code --status)
   - Read(//mnt/c/Users/mp/AppData/Roaming/Code/User/**)
-  - Read(~/.vscode-server/**)
+  - Read(~/.vscode-server/data/Machine/settings.json)
 ---
 
 # Answer VS Code Config Questions
 
-User Question: `$ARGUMENTS`
+User question: `$ARGUMENTS`
 
-If the question is blank or irrelevant to this skill, show a friendly helpful message:
+If there is no VS Code question here or in the conversation, reply with a short, friendly note on what you can answer.
 
-> 🤔 ...
+VS Code runs on Windows, and every window opens a folder in WSL (Ubuntu). When I say "my profiles" I mean the custom ones: Default is kept near-empty, for new windows.
 
-Otherwise, leverage this information to help answer the question.
+## Profiles and extensions
 
-## This Machine: VS Code on Windows, Every Window in WSL (Ubuntu)
-
-**The one rule:** this file records *constants and mechanisms*, not inventories. Paths and mechanisms are stable — trust them. Everything else changes — which custom profiles exist and their hashes, extension lists, settings values, directory→profile mappings. Run the commands; never answer from this document or memory.
-
-### 1. Model
-
-- Questions arrive from the integrated terminal of the project's window: `code` is bound to that window, and `$PWD` is the directory the window opened, or a subdirectory of it.
-- **Windows holds the config** (settings, keybindings, profile registry). **WSL holds the extensions** that run. Everything else on either side is cache.
-- **Default** is built-in and near-empty — only what new windows open in. Everything else is a *custom profile*; when I ask about profiles I mean these. A project is switched to a custom profile once and remembered. Never assume the roster — list it (§2).
-- **Convention:** every custom profile takes *Settings* and *Keyboard Shortcuts* from Default and owns everything else. Net effect: **one `settings.json` and one `keybindings.json` for the whole machine.** One-way — Default never takes anything from a custom profile.
-
-### 2. Paths
-
-| What | Path |
-| :--- | :--- |
-| User settings | `/mnt/c/Users/mp/AppData/Roaming/Code/User/settings.json` — JSONC, `jq` chokes |
-| Keyboard Shortcuts | `/mnt/c/Users/mp/AppData/Roaming/Code/User/keybindings.json` — JSONC, `jq` chokes |
-| Profile registry (names, hashes, inheritance flags, directory→profile map) | `/mnt/c/Users/mp/AppData/Roaming/Code/User/globalStorage/storage.json` — plain JSON |
-| Default profile's extensions | `~/.vscode-server/extensions/extensions.json` |
-| Custom profile's extensions | `~/.vscode-server/data/User/profiles/<hash>/extensions.json` |
-| Workspace settings (override everything) | `<repo>/.vscode/settings.json` |
-
-**The custom profiles and their hashes** — always list, never recall (deleting a profile in the UI drops it from here, and its `profiles/<hash>/` directory is left behind on both sides, so the registry is authoritative, not the disk):
+Run this for the current state:
 
 ```bash
-jq -r '.userDataProfiles[] | [.location, .name] | @tsv' \
-  /mnt/c/Users/mp/AppData/Roaming/Code/User/globalStorage/storage.json
+"${CLAUDE_SKILL_DIR}/scripts/snapshot.py" "${CLAUDE_PROJECT_DIR}"
 ```
 
-### 3. Mechanisms
+- Each extension list is complete, including the ones that run in every profile. Unmarked ones are installed in WSL only. `(Windows)` means the Windows side only, which is normal for the WSL extension, and `(WSL + Windows)` means both.
+- "Disabled" is profile-wide. A "for this project" line overrides it in this project only.
+- GitHub Copilot and JavaScript Debugger Companion are built into VS Code, so they aren't listed even though the profile UI shows them.
+- "Folders" leaves out any that no longer exist.
+- If this project's profile is inferred or not recorded, confirm it with `code --status`: window titles include the profile name.
 
-- **Inheritance:** `storage.json` → `userDataProfiles[].useDefaultFlags`, one key per resource; `true` = use Default's, absent = own (own files would live in `/mnt/c/Users/mp/AppData/Roaming/Code/User/profiles/<hash>/`). In the profile UI these are the *Contents* toggles: `Default` selected = `true`.
-- **Extensions:** each profile's list is a full set, not a delta. An extension with `metadata.isApplicationScoped: true` (nested, not top-level) is active in *every* profile regardless — currently Claude Code, which is why Default's list isn't empty. The WSL extension also runs in every profile, on the Windows side, so no WSL-side list (including `code --list-extensions`) shows it — add it.
-- **Enabled:** installed lists include disabled extensions. Each profile's and project's Windows-side `state.vscdb` holds them under `extensionsIdentifiers/*` (`sqlite3 -readonly`).
-- **Directory → profile:** `storage.json` → `profileAssociations.workspaces`, keyed by the directory each window opened. **Last-write-wins**; entries outlive moved or deleted directories.
+## Installing and uninstalling
 
-### 4. Answers
+Only when I ask. WSL and Windows copies are separate, so removing an extension marked `(WSL + Windows)` takes both commands:
 
-```bash
-# Profile registry (Windows side)
-S=/mnt/c/Users/mp/AppData/Roaming/Code/User/globalStorage/storage.json
+- **WSL:** `code --install-extension <id>` or `code --uninstall-extension <id>`. There is no `--profile` option: it has acted on the profile of the window it runs in, but that is only confirmed from a Python window. For another profile, have me run it in a window on that profile.
+- **Windows:** the same options on the Windows `code.cmd`, which does accept `--profile`:
 
-# A. Directory → profile, every entry, one per line: "<Profile>\t<dir>"
-jq -r '(.userDataProfiles | map({(.location): .name}) | add) as $n | .profileAssociations.workspaces | to_entries[] | "\($n[.value] // "Default")\t\(.key | sub("^vscode-remote://wsl%2Bubuntu";""))"' $S
+  ```bash
+  cd /mnt/c/Users/mp && cmd.exe /c 'AppData\Local\Programs\Microsoft VS Code\bin\code.cmd' --profile "<name>" --uninstall-extension <id>
+  ```
 
-# B. Profile of $PWD — exact match, else nearest recorded ancestor (printed, so a fallback is visible)
-jq -r --arg p "$PWD" '(.userDataProfiles | map({(.location): .name}) | add) as $n | [.profileAssociations.workspaces | to_entries[] | .key |= sub("^vscode-remote://wsl%2Bubuntu";"") | select((.key + "/") as $k | ($p + "/") | startswith($k))] | max_by(.key | length) | if . then "\($n[.value] // "Default")\t\(.key)" else "(not recorded)" end' $S
-```
+Then rerun the snapshot to confirm. Don't judge by the extension folders, which stay on disk until VS Code clears them.
 
-| Question | Do |
-| :--- | :--- |
-| Which profile is this project in? | **B** — cross-check with `code --list-extensions` |
-| Which projects use profile X? | **A** `\| grep -P '^<Profile>\t'` (the `\t` matters — one profile name may prefix another) |
-| Which extensions are in this profile? | `code --list-extensions` (app-scoped included), plus WSL, minus disabled (§3) |
-| Which extensions are in another profile? | `jq -r '.[].identifier.id' ~/.vscode-server/data/User/profiles/<hash>/extensions.json`, plus the app-scoped ones and WSL, minus disabled (§3) |
-| What's in Default? | extensions: `jq -r '.[].identifier.id' ~/.vscode-server/extensions/extensions.json`, plus WSL, minus disabled (§3); settings and keybindings: §2 |
-| Does profile X inherit from Default? | `jq -r '.userDataProfiles[] \| "\(.name)\t\(.useDefaultFlags // {} \| keys \| join(","))"' $S` |
-| What is my effective setting for Y? | User settings, then Workspace settings override them (§2) |
+## Settings and keybindings
 
-### 5. Traps
+Both files are JSONC, in `/mnt/c/Users/mp/AppData/Roaming/Code/User/`:
 
-Things a cold start gets wrong without being told:
+- `settings.json`
+- `keybindings.json`
 
-- Remote settings (`~/.vscode-server/data/Machine/settings.json`) are unused. User settings reach every window, except `machine`-scoped ones, which a WSL window reads only from Remote settings.
-- `~/.vscode-server/data/User/globalStorage/storage.json` is a stale mirror. Only the Windows one counts.
-- `code --profile <name>` is ignored; you get this window's list.
-- Windows-side extension lists (`…/Code/User/profiles/<hash>/extensions.json`, `/mnt/c/Users/mp/.vscode/extensions/`) are the UI's "Local – Installed". Ignore them, bar WSL (§3).
-- **GitHub Copilot** and **JavaScript Debugger Companion** in the profile UI are built-ins, not installs.
-- `<repo>/.vscode/extensions.json` is recommendations, not installs.
+A profile uses these when the snapshot shows it takes them from Default. Anything a profile doesn't take from Default is its own, in `profiles/<ID>/` there.
 
-## Answer style & format
+A project's `.vscode/settings.json` overrides user settings. `machine`-scoped settings are the exception to all this: WSL windows ignore them in user settings and read them from `~/.vscode-server/data/Machine/settings.json`.
+
+## Answer style
 
 Plain worded, concise and easy to read.
