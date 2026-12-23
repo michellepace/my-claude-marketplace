@@ -4,6 +4,7 @@ description: "Explain branch against main, no commit history"
 argument-hint: "[don't diff on *.md, just ...]"
 user-invocable: true
 disable-model-invocation: true
+model: claude-opus-5-6
 ---
 
 # Walk me through where this branch landed

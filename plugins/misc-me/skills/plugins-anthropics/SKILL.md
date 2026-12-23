@@ -4,6 +4,7 @@ description: Browse `anthropics` GitHub marketplaces and plugins
 argument-hint: '"What marketplaces exist?" | "Plugins to build & test MCPs?"'
 user-invocable: true
 disable-model-invocation: true
+model: claude-opus-5-6
 ---
 
 # Anthropic Marketplaces

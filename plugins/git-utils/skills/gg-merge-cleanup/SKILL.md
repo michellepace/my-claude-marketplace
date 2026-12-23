@@ -3,7 +3,7 @@ name: gg-merge-cleanup
 description: "After PR merge: switch to main, delete branch, prune refs"
 user-invocable: true
 disable-model-invocation: true
-model: sonnet
+model: claude-opus-5-6
 allowed-tools:
   - Bash(gh pr status)
   - Bash(gh pr view *)

@@ -3,6 +3,7 @@ name: uv-pep723
 description: uv + PEP 723 conventions. Use to write a standalone Python script (no associated pyproject.toml) or run inline code.
 user-invocable: true
 disable-model-invocation: false
+model: claude-opus-5-6
 allowed-tools:
   - Bash(uv init --script *)
   - Bash(uv add --script *)
@@ -18,7 +19,7 @@ A standalone script is one file that declares its own dependencies in a PEP 723 
 
 Create the script first, then add dependencies:
 
-```shell
+```bash
 uv init --script report.py --python 3.15
 uv add --script report.py requests rich
 ```
@@ -37,7 +38,7 @@ Resulting header (uv adds a `>=` lower bound from the latest version):
 
 ## Run
 
-```shell
+```bash
 uv run report.py
 ```
 
@@ -51,7 +52,7 @@ For a file on `PATH`, a git hook or a skill script. Add the shebang above the he
 #!/usr/bin/env -S uv run --script
 ```
 
-```shell
+```bash
 chmod +x report         # `report.py` renamed to `report`
 ./report                # runs via the shebang
 uv run --script report  # or invoke uv directly
@@ -61,7 +62,7 @@ uv run --script report  # or invoke uv directly
 
 Code generated on the fly and never saved has nowhere for a header, so name deps inline:
 
-```shell
+```bash
 uv run --with rich --no-project python -c 'import rich; rich.print("[bold]hi[/]")'
 echo 'import rich; rich.print("[bold]hi[/]")' | uv run --with rich --no-project -
 ```

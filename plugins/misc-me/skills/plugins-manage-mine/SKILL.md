@@ -1,10 +1,12 @@
 ---
 name: plugins-manage-mine
-description: Ask Q's on managing my Claude plugins & marketplaces
+description: Manage my Claude Code plugins and marketplaces. Use to see which apply to a project and from which scope, or to update, install, disable or remove them.
 argument-hint: '"Which plugins apply to this project?"'
 user-invocable: true
-disable-model-invocation: true
+disable-model-invocation: false
+model: claude-opus-5-6
 allowed-tools:
+  - Bash("${CLAUDE_SKILL_DIR}/scripts/update-all.sh")
   - Bash(claude plugin * --help)
   - Bash(claude plugin --help)
   - Bash(claude plugin details *)
@@ -16,121 +18,72 @@ allowed-tools:
   - Bash(jq *)
 ---
 
-# Answer Claude Plugin & Marketplace Questions
+# Manage My Claude Plugins & Marketplaces
 
-**Question to answer:** $ARGUMENTS
+My question: `$ARGUMENTS`
 
-If blank or not about plugins or marketplaces, reply with a short message listing 3 questions as examples. Start with "🤔 ..."
+If there is no plugin or marketplace question here or in the conversation, reply with 3 example questions. Start with "🤔 ..."
 
-## Scopes and Commands
+Keep answers simple and easy to scan, with a few emojis. If my question is unclear, ask me.
 
-Plugins and marketplaces come from the `enabledPlugins` and `extraKnownMarketplaces` keys in three settings files, one per scope. They merge, and if two scopes set the same entry, local wins over project, and project wins over user:
+## What applies to this project?
 
-- **local** `.claude/settings.local.json`
-- **project** `.claude/settings.json` — my default scope
-- **user** `~/.claude/settings.json` — CLI default
+```bash
+jq -n 'inputs | {file: input_filename, enabledPlugins, extraKnownMarketplaces}' .claude/settings.local.json .claude/settings.json ~/.claude/settings.json 2>/dev/null
+```
+
+Three files, one per scope: **local**, **project** (my default) and **user**. If two set the same plugin, local beats project, and project beats user. `jq` exits `2` when a file is missing but still reads the others.
+
+One row per plugin, ✅ first, showing the scope that wins. Flag 🚩 any that isn't project:
+
+| Enabled | Plugin@Marketplace | Scope |
+| :------ | :----------------- | :---- |
+| ✅ | pyright-lsp@claude-plugins-official | project |
+| ✅ | hive-health@honeybellblue-farm-bees | user 🚩 |
+| ✅ | misc-me@my-claude-marketplace | --plugin-dir 🧪 (overrides project ❌) |
+| ❌ | git-utils@my-claude-marketplace | local 🚩 (overrides project ✅) |
+
+- `claude plugin list` covers the whole machine, so don't answer from it.
+- A plugin loaded with `--plugin-dir` runs whatever the settings say. Its skills' base directory is my working copy, not `~/.claude/plugins/cache`.
+- Leave out `@builtin` plugins, which ship with Claude Code, unless I ask.
+
+## Update everything, everywhere
+
+I always want the latest version of everything, so run this straight away (allow 5 minutes):
+
+```bash
+"${CLAUDE_SKILL_DIR}/scripts/update-all.sh"
+```
+
+It refreshes every marketplace, then updates every install in every project. Report its `TALLY` line, what `MOVED`, and anything `FAILED` or `MISSING`. Open sessions need `/reload-plugins`.
+
+If one failed because it needs a command approved, don't pass `-y` or `--accept-command`. Give me `cd <project> && claude plugin update <id> --scope <scope>` to run myself.
+
+**Auto-update** does this in the background for marketplaces that have it on, within 10 minutes of a session's first message, but only for user-scope plugins and the project that session is in. It is off by default for most marketplaces, so when I add one, remind me to turn it on: `/plugin` → Marketplaces → select it.
+
+## Everything else
 
 | Task | How |
 | :--- | :--- |
-| See this project's plugins (`true` = enabled) and marketplaces | `jq -n 'inputs \| {file: input_filename, enabledPlugins, extraKnownMarketplaces}' .claude/settings.local.json .claude/settings.json ~/.claude/settings.json 2>/dev/null` |
-| Find which marketplace offers a plugin | `claude plugin list --json --available \| jq -r '.available[] \| select(.name=="<name>") \| .marketplaceName'` |
-| Inspect an installed plugin | `claude plugin details <name>@<mkt>` |
+| Install / enable / disable a plugin | `claude plugin <verb> <name>@<mkt> --scope project` |
+| Uninstall a plugin | `claude plugin uninstall <name>@<mkt> --scope project`. If that was the file's last `*@<mkt>` plugin, also delete `<mkt>` from its `extraKnownMarketplaces` |
 | Add a marketplace | `claude plugin marketplace add <owner/repo, URL or path> --scope project` |
-| Refresh every marketplace from source (plugins not updated; see below) | `claude plugin marketplace update` |
-| Find which projects use a marketplace | Search `~/projects` for `.claude/settings*.json` files containing `<mkt>` (plus `~/.claude/settings.json`) |
-| Remove a marketplace | **This project:** `claude plugin uninstall <name>@<mkt> --scope project` for each `*@<mkt>` plugin, then delete `<mkt>` from `extraKnownMarketplaces` in `.claude/settings.json`. **Every project:** `claude plugin marketplace remove <mkt>`, then delete `*@<mkt>` and `<mkt>` from each file the "which projects" row finds |
-| Install / enable / disable / update a plugin | `claude plugin <verb> <name>@<mkt> --scope project` |
-| Uninstall a plugin | `claude plugin uninstall <name>@<mkt> --scope project`; if no `*@<mkt>` plugin is left in that file, also delete `<mkt>` from its `extraKnownMarketplaces` |
-| Test a plugin from my marketplace without installing it | Tell me to run `claude --plugin-dir ~/path/to/<marketplace>/plugins/<plugin-name>`, then `/reload-plugins` after each edit |
+| Remove a marketplace from this project | Uninstall each of its plugins as above. Don't use `marketplace remove`, which uninstalls them in every project |
+| Remove a marketplace everywhere | `claude plugin marketplace remove <mkt>`, then delete the leftover `*@<mkt>` and `<mkt>` keys from `~/.claude/settings.json` and every `.claude/settings*.json` under `~/projects`. Otherwise it comes back |
+| Find which marketplace offers a plugin | `claude plugin list --json --available \| jq -r '.available[] \| select(.name=="<name>") \| .marketplaceName'` |
+| See what's inside an installed plugin | `claude plugin details <name>@<mkt>` |
+| Try a plugin from my marketplace without installing it | Tell me to run `claude --plugin-dir ~/path/to/<marketplace>/plugins/<plugin-name>`, then `/reload-plugins` after each edit |
 | Anything else | `claude plugin --help`, `claude plugin <cmd> --help` |
 
-## Gotchas
+`enable` and `disable` exit `1` when the plugin is already in that state. That isn't a failure.
 
-- `claude plugin list` and `claude plugin marketplace list` are machine-wide and contain duplicates — never a per-project answer; read the settings files.
-- A plugin loaded with `--plugin-dir` runs for that session whatever the settings files say. Its skills' base directory is my working copy, not under `~/.claude/plugins/cache`.
-- `details` only sees installed plugins, and `--available` only works with `--json` — hence the "which marketplace" row.
-- `marketplace remove` does one of two things, depending on whether it removes the last scope that declares `<mkt>` from this directory. Hence the "Remove a marketplace" row.
-  - **Last scope** (no `--scope`, or the only declaring one): uninstalls its plugins in every project, and deletes `*@<mkt>` and `<mkt>` from this directory's files only. Other projects keep both, and `remove` and `uninstall` there now fail with `not found`. A leftover `extraKnownMarketplaces` entry re-clones the marketplace at the next session start.
-  - **Any other scope**: deletes only that scope's `<mkt>` declaration. `*@<mkt>` and installs stay.
-- Non-zero exits that aren't failures:
-  - `enable` / `disable` exit `1` when the plugin is already in that state (`--json` gives `failureCode: "already_in_goal_state"`).
-  - `jq` exits `2` when a settings file is missing, but still reads the others.
+## Install from a repo URL
 
-## Examples
-
-Examples of questions I am likely to ask you.
-
-### 1. What plugins apply to this project?
-
-One row per plugin, sorted State (✅ first) → Scope. Show the winning scope; flag 🚩 any that isn't project:
-
-| State | Plugin@Marketplace | Scope |
-| :---- | :----------------- | :---- |
-| ✅ | misc-me@my-claude-marketplace | --plugin-dir 🧪 (overrides project ❌) |
-| ✅ | pyright-lsp@claude-plugins-official | project |
-| ✅ | hive-health@honeybellblue-farm-bees | user 🚩 |
-| ❌ | git-utils@my-claude-marketplace | local 🚩 (overrides project ✅) |
-
-### 2. How do I install this plugin?
-
-> How do I install this plugin https://github.com/anthropics/claude-plugins-community for my project?
-
-Read its manifest; don't add the marketplace:
+Read the marketplace manifest with this, not the README, and without adding the marketplace:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/HEAD/.claude-plugin/marketplace.json \
 | jq -r '"\(.name): \(.plugins | length) plugins", (.plugins[] | "- \(.name): \(.description // "")")'
 ```
 
-List its plugins and ask which I want. Over 20? Ask what I'm after and show matches. Once I pick, give me:
-
-```bash
-claude plugin marketplace add <owner/repo> --scope project
-claude plugin install <name>@<mkt> --scope project
-```
-
-### 3. Update All Plugins, Everywhere
-
-Two layers, updated separately:
-
-- **Marketplace copy**: one per machine, shared by every project.
-- **Install record**: one per `(plugin, scope, project)`. Each is updated from its own project; there is no `--all`.
-
-**1. Refresh every marketplace copy.** Run it straight away; it changes no project.
-
-```bash
-claude plugin marketplace update
-```
-
-**2. Dry run.** Run the loop with `echo` in place of `claude plugin update`. It lists all install records, also current ones. Count with code. Report the totals and the marketplace count from step 1. Give detail only for problems. Wait for my go-ahead.
-
-```bash
-# set m to a marketplace name to limit it
-m=""
-claude plugin list --json \
-| jq -r --arg m "$m" '.[] | select($m == "" or (.id | endswith("@" + $m)))
-    | [.id, .scope, .projectPath // ""] | @tsv' | sort -u \
-| while IFS=$'\t' read -r id scope proj; do
-    if [ -n "$proj" ] && [ ! -d "$proj" ]; then echo "skip (missing): $id  $proj"; continue; fi
-    echo "== $id  ${proj:-.}"
-    ( cd "${proj:-.}" && claude plugin update "$id" --scope "$scope" </dev/null ) || echo "FAILED"
-  done 2>&1 | tee /tmp/plugin-update.log
-```
-
-**3. Update for real.** Run the loop as written, then from the log report:
-
-- The tally
-- What moved: plugin, project, old → new version
-- Any failure or skip. An update that needs a command approved fails here: don't pass `-y` or `--accept-command`; give me `cd <project> && claude plugin update <id> --scope <scope>` to run myself
-
-Open sessions need `/reload-plugins`.
-
-**Never clean the cache by hand.** Old versions are swept automatically.
-
-## Deliverable
-
-Answer the question in a format that is simple, tight, and easy to scan. I am trying to understand and get things done, don't leave me with a wall of undue complexity. Include emojis strategically.
-
-Rules
-- If you are unsure about my question or anything else, ask me
-- Get every count you report from a command (`wc -l`, `grep -c`, `jq length`), never by counting the output by eye
+List every plugin in it and ask which I want, even if the URL or README points to one. Over 20, ask what I'm after and show matches. Once I pick, give me the `marketplace add` and `install` commands to run, both `--scope project`.

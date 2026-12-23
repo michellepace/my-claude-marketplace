@@ -6,6 +6,7 @@ context: fork
 agent: general-purpose
 user-invocable: true
 disable-model-invocation: false
+model: claude-opus-5-6
 allowed-tools:
   - Bash(cp *)
   - Bash(grep *)

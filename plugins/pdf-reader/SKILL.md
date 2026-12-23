@@ -4,6 +4,7 @@ description: "Use to read, inspect or extract content from PDFs: text, tables, i
 argument-hint: '"Extract the tables from report.pdf"'
 user-invocable: true
 disable-model-invocation: false
+model: claude-opus-5-6
 ---
 
 # PDF Processing Guide

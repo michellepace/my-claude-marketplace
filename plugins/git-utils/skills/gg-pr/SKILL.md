@@ -4,6 +4,7 @@ description: "Draft a PR into main, open it once approved."
 argument-hint: "[additional instructions]"
 user-invocable: true
 disable-model-invocation: true
+model: claude-opus-5-6
 disallowed-tools: AskUserQuestion
 allowed-tools:
   - Bash(gh pr status *)
