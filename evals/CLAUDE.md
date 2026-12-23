@@ -2,7 +2,7 @@
 
 An eval tests a skill with one prompt and its criteria (`- [ ]` checkboxes). A skill's evals live in one eval file, `<skill-name>.md`.
 
-```shell
+```bash
 # Skills with eval files and their last run
 grep -H -E '^(skill|skill-commit|flags|result):' --exclude=CLAUDE.md evals/*.md
 ```
@@ -47,7 +47,7 @@ If asked to run an eval yourself, run each eval non-interactively (`-p`).
 1. **Start directory:** a fresh directory in your scratchpad, one per session, unless the eval file names one.
 2. **Run the first prompt,** copied verbatim from its `>` line:
 
-   ```shell
+   ```bash
    cd <start-dir> && claude -p "<prompt>" \
      --plugin-dir ~/projects/my-claude-marketplace/plugins/<plugin> \
      <flags> --allowedTools "Skill" \
@@ -67,7 +67,7 @@ If asked to run an eval yourself, run each eval non-interactively (`-p`).
 
 3. **Check the run is valid** before judging criteria:
 
-   ```shell
+   ```bash
    jq -c 'select(.type=="system" and .subtype=="init") | {model, permissionMode}' transcript.jsonl
    jq -r 'select(.type=="assistant") | .message.content[] | select(.type=="tool_use") | "\(.name): \(.input.skill // .input.command // .input.file_path)"' transcript.jsonl
    jq -c 'select(.type=="result") | {session_id, permission_denials, result}' transcript.jsonl

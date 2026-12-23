@@ -31,13 +31,13 @@ Rules that bite:
 
 Validate with this, not `claude plugin validate`:
 
-```shell
+```bash
 uvx pre-commit run validate-plugins --all-files  # incl. untracked
 ```
 
 Test the working copy (beats an installed copy, for that session):
 
-```shell
+```bash
 claude --plugin-dir ~/projects/my-claude-marketplace/plugins/git-utils
 ```
 
@@ -47,7 +47,7 @@ Scripts are standalone (uv PEP 723). The root `pyproject.toml` is ruff/pyright c
 
 Development commands:
 
-```shell
+```bash
 uv run script.py                      # run (isolated)
 uvx pre-commit run --files script.py  # ruff + pyright
 ```

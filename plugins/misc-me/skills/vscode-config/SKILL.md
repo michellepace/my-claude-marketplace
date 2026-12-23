@@ -47,7 +47,7 @@ Otherwise, leverage this information to help answer the question.
 
 **The custom profiles and their hashes** — always list, never recall (deleting a profile in the UI drops it from here, and its `profiles/<hash>/` directory is left behind on both sides, so the registry is authoritative, not the disk):
 
-```shell
+```bash
 jq -r '.userDataProfiles[] | [.location, .name] | @tsv' \
   /mnt/c/Users/mp/AppData/Roaming/Code/User/globalStorage/storage.json
 ```
@@ -61,7 +61,7 @@ jq -r '.userDataProfiles[] | [.location, .name] | @tsv' \
 
 ### 4. Answers
 
-```shell
+```bash
 # Profile registry (Windows side)
 S=/mnt/c/Users/mp/AppData/Roaming/Code/User/globalStorage/storage.json
 

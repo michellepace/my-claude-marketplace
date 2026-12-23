@@ -12,7 +12,7 @@ Run `<command>` to read the staged changes, then draft the message per `<message
 
 <command>
 
-```shell
+```bash
 echo "===STAGED===" && git diff --staged --compact-summary \
 && echo "===STAGED DETAILED===" && git diff --staged --diff-filter=d \
 && echo "===LAST COMMITS===" && git log --oneline -3
