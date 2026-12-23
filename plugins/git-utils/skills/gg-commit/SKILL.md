@@ -4,6 +4,7 @@ description: "Draft commit message for staged changes"
 argument-hint: "[additional guidance]"
 user-invocable: true
 disable-model-invocation: true
+model: claude-opus-5-6
 ---
 
 # Draft Git commit message

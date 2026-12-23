@@ -4,6 +4,7 @@ description: Grill the user relentlessly about a plan, decision, or idea. Use wh
 argument-hint: '[the decision/plan/idea to grill]'
 user-invocable: true
 disable-model-invocation: true
+model: claude-opus-5-6
 disallowed-tools: AskUserQuestion
 ---
 

@@ -3,6 +3,7 @@ name: uv-pep723
 description: uv + PEP 723 conventions. Use to write a standalone Python script (no associated pyproject.toml) or run inline code.
 user-invocable: true
 disable-model-invocation: false
+model: claude-opus-5-6
 allowed-tools:
   - Bash(uv init --script *)
   - Bash(uv add --script *)

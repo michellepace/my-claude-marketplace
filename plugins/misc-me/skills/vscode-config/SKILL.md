@@ -4,6 +4,7 @@ description: Answer VS Code config questions on this machine — profiles, exten
 argument-hint: '"What is in my custom profiles?"'
 user-invocable: true
 disable-model-invocation: true
+model: claude-opus-5-6
 allowed-tools:
   - Bash(code --list-extensions)
   - Bash(grep *)

@@ -4,6 +4,7 @@ description: Ask Q's on managing my Claude plugins & marketplaces
 argument-hint: '"Which plugins apply to this project?"'
 user-invocable: true
 disable-model-invocation: true
+model: claude-opus-5-6
 allowed-tools:
   - Bash(claude plugin * --help)
   - Bash(claude plugin --help)

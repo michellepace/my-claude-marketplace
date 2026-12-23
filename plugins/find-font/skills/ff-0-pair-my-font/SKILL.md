@@ -4,6 +4,7 @@ description: Research, classify, and recommend Google Font pairings using the Ku
 argument-hint: "primary:Lora, candidates: merriweather.jpg and Open Sans. I want quiet luxury."
 user-invocable: true
 disable-model-invocation: false
+model: claude-opus-5-6
 allowed-tools:
   - Agent
   - Glob
